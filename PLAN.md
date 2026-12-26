@@ -90,14 +90,14 @@ sigbm-rj/
 ## Fase 5 — Motor Contábil, Depreciação, Reavaliação e Prestação de Contas
 **Objetivo:** Garantir aderência às Normas Brasileiras de Contabilidade e ao Órgão Central de Contabilidade do ERJ.
 
-- [ ] Modelar e migrar `depreciation_runs`, `valuation_adjustments`, `monthly_accounting_closures` com RLS e exclusividade do papel `CONTABILIDADE_SETORIAL`.
-- [ ] Implementar motor mensal de depreciação (BullMQ):
-  - [ ] Início na data `available_for_use_at` (Art. 49).
-  - [ ] Depreciação separada por componente para bens incorporados a imóveis (Art. 44 §único).
-  - [ ] Parada imediata da depreciação na Baixa de Vida Útil (Art. 83).
-- [ ] Implementar regra de acréscimo de valor por peças de recomposição (Art. 43: aumenta vida útil/capacidade E custo nova peça > valor líquido contábil da substituída).
-- [ ] Implementar fluxos de Avaliação, Reavaliação e Redução ao Valor Recuperável (*Impairment*) vinculados à Comissão competente (Arts. 23-24).
-- [ ] Implementar conciliação físico-contábil mensal e geração do pacote de Prestação de Contas via `SiafeContabilidadePort` (`MockAdapter`).
+- [x] Modelar e migrar `depreciation_runs`, `valuation_adjustments`, `monthly_accounting_closures` com RLS e exclusividade do papel `CONTABILIDADE_SETORIAL`.
+- [x] Implementar motor mensal de depreciação (BullMQ):
+  - [x] Início na data `available_for_use_at` (Art. 49).
+  - [x] Depreciação separada por componente para bens incorporados a imóveis (Art. 44 §único).
+  - [x] Parada imediata da depreciação na Baixa de Vida Útil (Art. 83).
+- [x] Implementar regra de acréscimo de valor por peças de recomposição (Art. 43: aumenta vida útil/capacidade E custo nova peça > valor líquido contábil da substituída).
+- [x] Implementar fluxos de Avaliação, Reavaliação e Redução ao Valor Recuperável (*Impairment*) vinculados à Comissão competente (Arts. 23-24).
+- [x] Implementar conciliação físico-contábil mensal e geração do pacote de Prestação de Contas via `SiafeContabilidadePort` (`MockAdapter`).
 
 ---
 

@@ -11,14 +11,17 @@ import { IngressController } from './modules/ingress/ingress.controller.js';
 import { SlaWorkerService } from './modules/ingress/sla-worker.service.js';
 import { CustodyController } from './modules/custody/custody.controller.js';
 import { InventoryController } from './modules/inventory/inventory.controller.js';
+import { AccountingController } from './modules/accounting/accounting.controller.js';
 import { SIGRH_AUTH_PORT } from './ports/sigrh-auth.port.js';
 import { DOERJ_PORT } from './ports/doerj.port.js';
 import { ANTIVIRUS_PORT, STORAGE_PORT } from './ports/storage.port.js';
 import { SEI_RJ_PORT } from './ports/sei-rj.port.js';
+import { SIAFE_PORT } from './ports/siafe-contabilidade.port.js';
 import { MockSigrhAuthAdapter } from './adapters/mock-sigrh-auth.adapter.js';
 import { MockDoerjAdapter } from './adapters/mock-doerj.adapter.js';
 import { MockClamAvAdapter, MockStorageAdapter } from './adapters/mock-storage.adapter.js';
 import { MockSeiRjAdapter } from './adapters/mock-sei-rj.adapter.js';
+import { MockSiafeAdapter } from './adapters/mock-siafe.adapter.js';
 
 @Module({
   controllers: [
@@ -28,6 +31,7 @@ import { MockSeiRjAdapter } from './adapters/mock-sei-rj.adapter.js';
     IngressController,
     CustodyController,
     InventoryController,
+    AccountingController,
   ],
   providers: [
     DatabaseService,
@@ -37,11 +41,13 @@ import { MockSeiRjAdapter } from './adapters/mock-sei-rj.adapter.js';
     MockStorageAdapter,
     MockClamAvAdapter,
     MockSeiRjAdapter,
+    MockSiafeAdapter,
     { provide: SIGRH_AUTH_PORT, useExisting: MockSigrhAuthAdapter },
     { provide: DOERJ_PORT, useExisting: MockDoerjAdapter },
     { provide: STORAGE_PORT, useExisting: MockStorageAdapter },
     { provide: ANTIVIRUS_PORT, useExisting: MockClamAvAdapter },
     { provide: SEI_RJ_PORT, useExisting: MockSeiRjAdapter },
+    { provide: SIAFE_PORT, useExisting: MockSiafeAdapter },
     RbacPolicyGuard,
   ],
   exports: [
@@ -52,6 +58,7 @@ import { MockSeiRjAdapter } from './adapters/mock-sei-rj.adapter.js';
     STORAGE_PORT,
     ANTIVIRUS_PORT,
     SEI_RJ_PORT,
+    SIAFE_PORT,
     RbacPolicyGuard,
   ],
 })
