@@ -1,0 +1,10 @@
+{
+  "name": "SIGBM-RJ Coletor Offline",
+  "short_name": "SIGBM-RJ",
+  "description": "Sistema Integrado de Gestão de Bens Móveis do ERJ — Coleta Offline de Inventário",
+  "start_url": "/inventario/coletor",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f386b",
+  "icons": []
+}

@@ -77,13 +77,13 @@ sigbm-rj/
 ## Fase 4 — Inventário (Web + PWA Coletor Offline) e Sinistros
 **Objetivo:** Permitir levantamentos físicos confiáveis (inclusive offline), consolidação multiunidade e apuração formal de extravios/sinistros.
 
-- [ ] Modelar e migrar `inventories`, `inventory_items` e `incident_reports` (sinistros/extravios/óbito de semovente) com RLS.
-- [ ] Implementar os 5 tipos de inventário (Art. 56): Inicial, Anual (referência 31/12), Transferência de Responsabilidade, Eventual e Extinção.
-- [ ] Construir módulo **PWA Coletor Offline** no Next.js (IndexedDB + sincronização) com leitura de QR Code/código de barras, classificação de Conservação (Art. 20 — bloqueando `EXCELENTE` > 1 ano) e Condição Funcional (Art. 21), além de captura fotográfica.
-- [ ] Implementar importação de relatório de terceirizada contratada integrado ao relatório final da Comissão (Art. 60) e consolidação de UAs/Subunidades pelo Gestor (Art. 61).
-- [ ] Implementar geração do Termo de Inventário com os 10 campos mínimos obrigatórios (Art. 57) e subtotais por unidade/subunidade (Art. 59).
-- [ ] Implementar detecção automática de **Achados** (envia para avaliação/incorporação — Art. 36) e **Extraviados** (não localizados sem justificativa aceita -> gera ocorrência e encaminha à Corregedoria via `SeiRjPort` — Arts. 62 e 64 §3º).
-- [ ] Implementar baixa por óbito de semovente (laudo veterinário obrigatório) e fluxo de reincorporação de bem recuperado com **novo** `patrimonial_number` e vínculo `parent_asset_id`.
+- [x] Modelar e migrar `inventories`, `inventory_items` e `incident_reports` (sinistros/extravios/óbito de semovente) com RLS.
+- [x] Implementar os 5 tipos de inventário (Art. 56): Inicial, Anual (referência 31/12), Transferência de Responsabilidade, Eventual e Extinção.
+- [x] Construir módulo **PWA Coletor Offline** no Next.js (IndexedDB + sincronização) com leitura de QR Code/código de barras, classificação de Conservação (Art. 20 — bloqueando `EXCELENTE` > 1 ano) e Condição Funcional (Art. 21), além de captura fotográfica.
+- [x] Implementar importação de relatório de terceirizada contratada integrado ao relatório final da Comissão (Art. 60) e consolidação de UAs/Subunidades pelo Gestor (Art. 61).
+- [x] Implementar geração do Termo de Inventário com os 10 campos mínimos obrigatórios (Art. 57) e subtotais por unidade/subunidade (Art. 59).
+- [x] Implementar detecção automática de **Achados** (envia para avaliação/incorporação — Art. 36) e **Extraviados** (não localizados sem justificativa aceita -> gera ocorrência e encaminha à Corregedoria via `SeiRjPort` — Arts. 62 e 64 §3º).
+- [x] Implementar baixa por óbito de semovente (laudo veterinário obrigatório) e fluxo de reincorporação de bem recuperado com **novo** `patrimonial_number` e vínculo `parent_asset_id`.
 
 ---
 

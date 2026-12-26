@@ -10,3 +10,4 @@ export * from './assets/triage.js';
 export * from './assets/acquisition-cost.js';
 export * from './assets/upload-validator.js';
 export * from './custody/custody-rules.js';
+export * from './inventory/inventory-rules.js';

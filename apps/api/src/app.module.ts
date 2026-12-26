@@ -10,6 +10,7 @@ import { HealthController } from './modules/health.controller.js';
 import { IngressController } from './modules/ingress/ingress.controller.js';
 import { SlaWorkerService } from './modules/ingress/sla-worker.service.js';
 import { CustodyController } from './modules/custody/custody.controller.js';
+import { InventoryController } from './modules/inventory/inventory.controller.js';
 import { SIGRH_AUTH_PORT } from './ports/sigrh-auth.port.js';
 import { DOERJ_PORT } from './ports/doerj.port.js';
 import { ANTIVIRUS_PORT, STORAGE_PORT } from './ports/storage.port.js';
@@ -26,6 +27,7 @@ import { MockSeiRjAdapter } from './adapters/mock-sei-rj.adapter.js';
     GovernanceController,
     IngressController,
     CustodyController,
+    InventoryController,
   ],
   providers: [
     DatabaseService,
