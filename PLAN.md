@@ -47,18 +47,18 @@ sigbm-rj/
 ## Fase 2 — Ingresso, Triagem Normativa e Incorporação
 **Objetivo:** Digitalizar as 12 modalidades de ingresso, triagem consumo/baixo valor, formação do custo de aquisição e tombamento sequencial não reutilizável.
 
-- [ ] Modelar e migrar `asset_entries`, `assets`, `asset_lifecycle_events` e `simplified_charge_items` (Relação-Carga) com políticas RLS.
-- [ ] Implementar as 12 modalidades de ingresso (Art. 25): Compra, Convênio, Contrato, Transferência, Doação, Adjudicação, Dação em Pagamento, Produção/Fabricação/Reaproveitamento (planilha de custos), Apreensão, Procriação (semoventes), Permuta e Achados.
-- [ ] Implementar fluxo de 3 etapas do ingresso (Art. 37): Recebimento -> Vistoria (técnico/comissão se complexidade alta) -> Aceitação.
-- [ ] Implementar Wizard de Triagem Obrigatória:
-  - [ ] 5 parâmetros de Material de Consumo (Art. 2º).
-  - [ ] Regra de Baixo Valor Monetário + relevância da UG (Art. 3º — apenas novas aquisições, validação escrita no SEI-RJ pelo Gestor).
-  - [ ] Regra de bens em imóveis alugados (`is_rented_property = true` -> incorporação obrigatória, Art. 45 §único).
-  - [ ] Controle separado para Convênios/Contratos com período de carência (se > 1 ano, exige reavaliação antes da incorporação — Art. 27).
-- [ ] Implementar cálculo automático do valor de aquisição (Art. 42) e cadastro analítico individualizado (Art. 47).
-- [ ] Implementar gerador de `patrimonial_number` sequencial, único por UG e estritamente não reutilizável (Art. 48) + gerador de etiquetas QR Code/código de barras.
-- [ ] Implementar trava dura bloqueando distribuição de bem antes da incorporação e identificação (Art. 48 §3º).
-- [ ] Implementar workers BullMQ de SLA em dias corridos: 90 dias no almoxarifado (Art. 38) e notificação em 30 dias para aquisições de UA/Subunidade (Art. 41).
+- [x] Modelar e migrar `asset_entries`, `assets`, `asset_lifecycle_events` e `simplified_charge_items` (Relação-Carga) com políticas RLS.
+- [x] Implementar as 12 modalidades de ingresso (Art. 25): Compra, Convênio, Contrato, Transferência, Doação, Adjudicação, Dação em Pagamento, Produção/Fabricação/Reaproveitamento (planilha de custos), Apreensão, Procriação (semoventes), Permuta e Achados.
+- [x] Implementar fluxo de 3 etapas do ingresso (Art. 37): Recebimento -> Vistoria (técnico/comissão se complexidade alta) -> Aceitação.
+- [x] Implementar Wizard de Triagem Obrigatória:
+  - [x] 5 parâmetros de Material de Consumo (Art. 2º).
+  - [x] Regra de Baixo Valor Monetário + relevância da UG (Art. 3º — apenas novas aquisições, validação escrita no SEI-RJ pelo Gestor).
+  - [x] Regra de bens em imóveis alugados (`is_rented_property = true` -> incorporação obrigatória, Art. 45 §único).
+  - [x] Controle separado para Convênios/Contratos com período de carência (se > 1 ano, exige reavaliação antes da incorporação — Art. 27).
+- [x] Implementar cálculo automático do valor de aquisição (Art. 42) e cadastro analítico individualizado (Art. 47).
+- [x] Implementar gerador de `patrimonial_number` sequencial, único por UG e estritamente não reutilizável (Art. 48) + gerador de etiquetas QR Code/código de barras.
+- [x] Implementar trava dura bloqueando distribuição de bem antes da incorporação e identificação (Art. 48 §3º).
+- [x] Implementar workers BullMQ de SLA em dias corridos: 90 dias no almoxarifado (Art. 38) e notificação em 30 dias para aquisições de UA/Subunidade (Art. 41).
 
 ---
 

@@ -7,22 +7,39 @@ import type { AuthenticatedRequest } from './common/auth-context.js';
 import { AuthController, extractAuthFromRequest } from './modules/auth/auth.controller.js';
 import { GovernanceController } from './modules/governance/governance.controller.js';
 import { HealthController } from './modules/health.controller.js';
+import { IngressController } from './modules/ingress/ingress.controller.js';
+import { SlaWorkerService } from './modules/ingress/sla-worker.service.js';
 import { SIGRH_AUTH_PORT } from './ports/sigrh-auth.port.js';
 import { DOERJ_PORT } from './ports/doerj.port.js';
+import { ANTIVIRUS_PORT, STORAGE_PORT } from './ports/storage.port.js';
 import { MockSigrhAuthAdapter } from './adapters/mock-sigrh-auth.adapter.js';
 import { MockDoerjAdapter } from './adapters/mock-doerj.adapter.js';
+import { MockClamAvAdapter, MockStorageAdapter } from './adapters/mock-storage.adapter.js';
 
 @Module({
-  controllers: [HealthController, AuthController, GovernanceController],
+  controllers: [HealthController, AuthController, GovernanceController, IngressController],
   providers: [
     DatabaseService,
+    SlaWorkerService,
     MockSigrhAuthAdapter,
     MockDoerjAdapter,
+    MockStorageAdapter,
+    MockClamAvAdapter,
     { provide: SIGRH_AUTH_PORT, useExisting: MockSigrhAuthAdapter },
     { provide: DOERJ_PORT, useExisting: MockDoerjAdapter },
+    { provide: STORAGE_PORT, useExisting: MockStorageAdapter },
+    { provide: ANTIVIRUS_PORT, useExisting: MockClamAvAdapter },
     RbacPolicyGuard,
   ],
-  exports: [DatabaseService, SIGRH_AUTH_PORT, DOERJ_PORT, RbacPolicyGuard],
+  exports: [
+    DatabaseService,
+    SlaWorkerService,
+    SIGRH_AUTH_PORT,
+    DOERJ_PORT,
+    STORAGE_PORT,
+    ANTIVIRUS_PORT,
+    RbacPolicyGuard,
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

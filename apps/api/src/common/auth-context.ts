@@ -7,7 +7,6 @@ import {
 import type { DecretoRole } from '@sigbm/domain';
 import type { TenantDbContext } from '@sigbm/database';
 import type { Request } from 'express';
-import type { ZodSchema } from 'zod';
 
 export interface AuthenticatedRequest extends Request {
   auth?: {
@@ -38,7 +37,9 @@ export const CurrentAuth = createParamDecorator(
   },
 );
 
-export function parseWithZod<T>(schema: ZodSchema<T>, data: unknown): T {
+import type { ZodType, ZodTypeDef } from 'zod';
+
+export function parseWithZod<T>(schema: ZodType<T, ZodTypeDef, unknown>, data: unknown): T {
   const result = schema.safeParse(data);
   if (!result.success) {
     throw new BadRequestException({
