@@ -1,0 +1,32 @@
+{
+  "name": "sigbm-rj",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sistema Integrado de Gestão de Bens Móveis do ERJ (Decreto Estadual nº 49.289/2024)",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test:e2e": "pnpm --filter @sigbm/e2e test",
+    "db:migrate": "pnpm --filter @sigbm/database migrate",
+    "db:seed": "pnpm --filter @sigbm/database seed",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,yml,yaml}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@types/node": "^22.10.7",
+    "eslint": "^9.18.0",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "turbo": "^2.3.4",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.21.0",
+    "vitest": "^2.1.8"
+  }
+}

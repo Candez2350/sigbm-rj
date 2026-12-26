@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+  - "tests/*"
+
+onlyBuiltDependencies:
+  - esbuild
+  - "@nestjs/core"
+  - "@scarf/scarf"

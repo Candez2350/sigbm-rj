@@ -1,0 +1,19 @@
+{
+  "name": "@sigbm/security-rls",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "echo ok",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\"",
+    "test": "vitest run --fileParallelism=false"
+  },
+  "dependencies": {
+    "@sigbm/database": "workspace:*",
+    "@sigbm/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

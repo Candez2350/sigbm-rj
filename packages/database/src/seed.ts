@@ -1,0 +1,216 @@
+import { AesGcmCrypto, maskCpf, sha256Hex } from '@sigbm/domain';
+import { appendAuditLog, createAdminPool, type TenantDbContext } from './client.js';
+
+// Deterministic UUIDv7-style seed IDs for reproducible dev/test/E2E runs
+export const SEED_IDS = {
+  SISLOG_ROOT: '01950000-0000-7000-8000-000000000001',
+  ORGAO_SEPLAG: '01950000-0000-7000-8000-000000000010',
+  UG_SEPLAG_Sede: '01950000-0000-7000-8000-000000000011',
+  UA_SEPLAG_PROPRIA: '01950000-0000-7000-8000-000000000012',
+  UA_SEPLAG_ALUGADA_SEM_SETOR: '01950000-0000-7000-8000-000000000013',
+  SUB_SEPLAG_TIC: '01950000-0000-7000-8000-000000000014',
+
+  ORGAO_SES: '01950000-0000-7000-8000-000000000020',
+  UG_SES_HOSPITAL: '01950000-0000-7000-8000-000000000021',
+  UA_SES_ALA_A: '01950000-0000-7000-8000-000000000022',
+
+  USER_SISLOG: '01950000-0001-7000-8000-000000000001',
+  USER_GOVERNADOR: '01950000-0001-7000-8000-000000000002',
+  USER_TITULAR_SEPLAG: '01950000-0001-7000-8000-000000000010',
+  USER_GESTOR_SEPLAG: '01950000-0001-7000-8000-000000000011',
+  USER_CONTADOR_SEPLAG: '01950000-0001-7000-8000-000000000012',
+  USER_AGENTE_SEPLAG: '01950000-0001-7000-8000-000000000013',
+  USER_ENCARREGADO_SEPLAG: '01950000-0001-7000-8000-000000000014',
+  USER_SUBSTITUTO_SEPLAG: '01950000-0001-7000-8000-000000000015',
+  USER_COMISSAO_1: '01950000-0001-7000-8000-000000000016',
+  USER_COMISSAO_2: '01950000-0001-7000-8000-000000000017',
+  USER_COMISSAO_3: '01950000-0001-7000-8000-000000000018',
+  USER_TERCEIRIZADO: '01950000-0001-7000-8000-000000000019',
+  USER_ESTAGIARIO: '01950000-0001-7000-8000-00000000001a',
+  USER_AUDITOR_CGE: '01950000-0001-7000-8000-000000000030',
+  USER_ASJUR_SEPLAG: '01950000-0001-7000-8000-000000000031',
+  USER_CORREGEDORIA_SEPLAG: '01950000-0001-7000-8000-000000000032',
+  USER_RH_SEPLAG: '01950000-0001-7000-8000-000000000033',
+  USER_RECEBEDOR_SEPLAG: '01950000-0001-7000-8000-000000000034',
+  USER_TECNICO_TI: '01950000-0001-7000-8000-000000000035',
+
+  USER_GESTOR_SES: '01950000-0001-7000-8000-000000000021',
+  USER_TITULAR_SES: '01950000-0001-7000-8000-000000000020',
+  USER_CONTADOR_SES: '01950000-0001-7000-8000-000000000022',
+} as const;
+
+export async function runSeed(): Promise<void> {
+  const pool = createAdminPool();
+  const encKey =
+    process.env['LGPD_ENCRYPTION_KEY'] ??
+    '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+  const crypto = new AesGcmCrypto(encKey);
+  const devPasswordHash = sha256Hex('Sigbm@2026');
+  const mfaEncrypted = crypto.encrypt('JBSWY3DPEHPK3PXP');
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Org units
+    const units = [
+      [SEED_IDS.SISLOG_ROOT, null, SEED_IDS.SISLOG_ROOT, SEED_IDS.SISLOG_ROOT, null, null, 'SISLOG', 'SISLOG-00', 'Órgão Central do Sislog / ERJ', true, false],
+      [SEED_IDS.ORGAO_SEPLAG, SEED_IDS.SISLOG_ROOT, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'ORGAO', 'SEPLAG', 'Secretaria de Estado de Planejamento e Gestão', true, false],
+      [SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'UG', 'UG-120100', 'UG SEPLAG Sede', true, false],
+      [SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, null, 'UA', 'UA-120101', 'UA Diretoria de Administração (Imóvel Próprio)', true, false],
+      [SEED_IDS.UA_SEPLAG_ALUGADA_SEM_SETOR, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_ALUGADA_SEM_SETOR, null, 'UA', 'UA-120102', 'UA Anexo Centro (Imóvel Alugado - Sem Setor)', false, true],
+      [SEED_IDS.SUB_SEPLAG_TIC, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'SUBUNIDADE', 'SUB-TIC', 'Coordenação de TIC', true, false],
+
+      [SEED_IDS.ORGAO_SES, SEED_IDS.SISLOG_ROOT, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'ORGAO', 'SES', 'Secretaria de Estado de Saúde', true, false],
+      [SEED_IDS.UG_SES_HOSPITAL, SEED_IDS.ORGAO_SES, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'UG', 'UG-290100', 'UG Hospital Estadual Central', true, false],
+      [SEED_IDS.UA_SES_ALA_A, SEED_IDS.UG_SES_HOSPITAL, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, SEED_IDS.UA_SES_ALA_A, null, 'UA', 'UA-290101', 'UA Ala Cirúrgica A', true, false],
+    ];
+
+    for (const u of units) {
+      await client.query(
+        `INSERT INTO organizational_units (
+          id, parent_id, orgao_id, ug_id, ua_id, subunidade_id, type, code_ug, name,
+          has_structured_asset_sector, is_rented_property
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+        ON CONFLICT (id) DO NOTHING`,
+        u,
+      );
+    }
+
+    // Users
+    const users = [
+      [SEED_IDS.USER_SISLOG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'sislog@rj.gov.br', 'Admin Central Sislog', 'MAT-0001', '10000000001', 'EFETIVO', null],
+      [SEED_IDS.USER_GOVERNADOR, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'governador@rj.gov.br', 'Autoridade Governador ERJ', 'MAT-0002', '10000000002', 'COMISSIONADO', null],
+      [SEED_IDS.USER_TITULAR_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'titular.seplag@rj.gov.br', 'Titular da UG SEPLAG', 'MAT-1001', '10000000010', 'COMISSIONADO', null],
+      [SEED_IDS.USER_GESTOR_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'gestor.seplag@rj.gov.br', 'Ana Gestora SEPLAG', 'MAT-1002', '10000000011', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_CONTADOR_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'contador.seplag@rj.gov.br', 'Carlos Contador SEPLAG', 'MAT-1003', '10000000012', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_AGENTE_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, null, 'agente.seplag@rj.gov.br', 'Beatriz Agente UA', 'MAT-1004', '10000000013', 'EFETIVO', SEED_IDS.USER_GESTOR_SEPLAG],
+      [SEED_IDS.USER_ENCARREGADO_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'encarregado.seplag@rj.gov.br', 'Diego Encarregado TIC', 'MAT-1005', '10000000014', 'EFETIVO', SEED_IDS.USER_AGENTE_SEPLAG],
+      [SEED_IDS.USER_SUBSTITUTO_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, null, 'substituto.seplag@rj.gov.br', 'Elena Substituta Eventual', 'MAT-1006', '10000000015', 'EFETIVO', SEED_IDS.USER_GESTOR_SEPLAG],
+      [SEED_IDS.USER_COMISSAO_1, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'comissao1@rj.gov.br', 'Felipe Membro Efetivo', 'MAT-1007', '10000000016', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_COMISSAO_2, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'comissao2@rj.gov.br', 'Gabriela Membro Comissão', 'MAT-1008', '10000000017', 'COMISSIONADO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_COMISSAO_3, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'comissao3@rj.gov.br', 'Henrique Membro Comissão', 'MAT-1009', '10000000018', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_TERCEIRIZADO, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'terceirizado@rj.gov.br', 'João Terceirizado', 'TER-9001', '10000000019', 'TERCEIRIZADO', SEED_IDS.USER_ENCARREGADO_SEPLAG],
+      [SEED_IDS.USER_ESTAGIARIO, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'estagiario@rj.gov.br', 'Maria Estagiária', 'EST-9002', '10000000020', 'ESTAGIARIO', SEED_IDS.USER_ENCARREGADO_SEPLAG],
+      [SEED_IDS.USER_AUDITOR_CGE, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'auditor.cge@rj.gov.br', 'Auditor CGE/TCE-RJ', 'AUD-0001', '10000000030', 'EFETIVO', null],
+      [SEED_IDS.USER_ASJUR_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'asjur.seplag@rj.gov.br', 'Procuradora ASJUR', 'MAT-1031', '10000000031', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_CORREGEDORIA_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'corregedoria.seplag@rj.gov.br', 'Corregedor Setorial', 'MAT-1032', '10000000032', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_RH_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'rh.seplag@rj.gov.br', 'Gestora de RH', 'MAT-1033', '10000000033', 'EFETIVO', SEED_IDS.USER_TITULAR_SEPLAG],
+      [SEED_IDS.USER_RECEBEDOR_SEPLAG, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'almoxarifado.seplag@rj.gov.br', 'Recebedor Almoxarifado', 'MAT-1034', '10000000034', 'EFETIVO', SEED_IDS.USER_GESTOR_SEPLAG],
+      [SEED_IDS.USER_TECNICO_TI, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'tecnico.ti@rj.gov.br', 'Engenheira Técnica TI', 'MAT-1035', '10000000035', 'EFETIVO', SEED_IDS.USER_ENCARREGADO_SEPLAG],
+
+      [SEED_IDS.USER_TITULAR_SES, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'titular.ses@rj.gov.br', 'Titular da UG SES', 'MAT-2001', '20000000020', 'COMISSIONADO', null],
+      [SEED_IDS.USER_GESTOR_SES, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'gestor.ses@rj.gov.br', 'Marcos Gestor SES', 'MAT-2002', '20000000021', 'EFETIVO', SEED_IDS.USER_TITULAR_SES],
+      [SEED_IDS.USER_CONTADOR_SES, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'contador.ses@rj.gov.br', 'Paula Contadora SES', 'MAT-2003', '20000000022', 'EFETIVO', SEED_IDS.USER_TITULAR_SES],
+    ];
+
+    for (const u of users) {
+      const cpfRaw = String(u[8]);
+      await client.query(
+        `INSERT INTO users (
+          id, orgao_id, ug_id, ua_id, subunidade_id, email, full_name, registration_number,
+          cpf_encrypted, cpf_masked, employment_type, immediate_supervisor_id,
+          mfa_secret_encrypted, password_hash, is_active
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true)
+        ON CONFLICT (id) DO NOTHING`,
+        [
+          u[0],
+          u[1],
+          u[2],
+          u[3],
+          u[4],
+          u[5],
+          u[6],
+          u[7],
+          crypto.encrypt(cpfRaw),
+          maskCpf(cpfRaw),
+          u[9],
+          u[10],
+          mfaEncrypted,
+          devPasswordHash,
+        ],
+      );
+    }
+
+    // Role assignments
+    const roles: Array<[string, string, string, string, string, string | null, string | null, string, string]> = [
+      ['01950000-0002-7000-8000-000000000001', SEED_IDS.USER_SISLOG, SEED_IDS.SISLOG_ROOT, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'ORGAO_CENTRAL_SISLOG', 'DOERJ-2026-001'],
+      ['01950000-0002-7000-8000-000000000002', SEED_IDS.USER_GOVERNADOR, SEED_IDS.SISLOG_ROOT, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'GOVERNADOR', 'DOERJ-2026-002'],
+      ['01950000-0002-7000-8000-000000000010', SEED_IDS.USER_TITULAR_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'TITULAR_UG', 'DOERJ-2026-010'],
+      ['01950000-0002-7000-8000-000000000011', SEED_IDS.USER_GESTOR_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'GESTOR_BENS_MOVEIS', 'DOERJ-2026-011'],
+      ['01950000-0002-7000-8000-000000000012', SEED_IDS.USER_CONTADOR_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'CONTABILIDADE_SETORIAL', 'DOERJ-2026-012'],
+      ['01950000-0002-7000-8000-000000000013', SEED_IDS.USER_AGENTE_SEPLAG, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, null, 'AGENTE_BENS_MOVEIS', 'DOERJ-2026-013'],
+      ['01950000-0002-7000-8000-000000000014', SEED_IDS.USER_ENCARREGADO_SEPLAG, SEED_IDS.SUB_SEPLAG_TIC, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'ENCARREGADO_BENS_MOVEIS', 'DOERJ-2026-014'],
+      ['01950000-0002-7000-8000-000000000015', SEED_IDS.USER_SUBSTITUTO_SEPLAG, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, null, 'SUBSTITUTO_EVENTUAL', 'DOERJ-2026-015'],
+      ['01950000-0002-7000-8000-000000000016', SEED_IDS.USER_COMISSAO_1, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'MEMBRO_COMISSAO', 'DOERJ-2026-016'],
+      ['01950000-0002-7000-8000-000000000017', SEED_IDS.USER_COMISSAO_2, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'MEMBRO_COMISSAO', 'DOERJ-2026-016'],
+      ['01950000-0002-7000-8000-000000000018', SEED_IDS.USER_COMISSAO_3, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'MEMBRO_COMISSAO', 'DOERJ-2026-016'],
+      ['01950000-0002-7000-8000-000000000019', SEED_IDS.USER_TERCEIRIZADO, SEED_IDS.SUB_SEPLAG_TIC, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'USUARIO', 'CONTRATO-01'],
+      ['01950000-0002-7000-8000-00000000001a', SEED_IDS.USER_ESTAGIARIO, SEED_IDS.SUB_SEPLAG_TIC, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.UA_SEPLAG_PROPRIA, SEED_IDS.SUB_SEPLAG_TIC, 'USUARIO', 'TCE-EST-01'],
+      ['01950000-0002-7000-8000-000000000030', SEED_IDS.USER_AUDITOR_CGE, SEED_IDS.SISLOG_ROOT, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'AUDITOR_CONTROLE', 'DOERJ-2026-030'],
+      ['01950000-0002-7000-8000-000000000031', SEED_IDS.USER_ASJUR_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'ASSESSORIA_JURIDICA', 'DOERJ-2026-031'],
+      ['01950000-0002-7000-8000-000000000032', SEED_IDS.USER_CORREGEDORIA_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'CORREGEDORIA_SETORIAL', 'DOERJ-2026-032'],
+      ['01950000-0002-7000-8000-000000000033', SEED_IDS.USER_RH_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, null, null, 'RECURSOS_HUMANOS', 'DOERJ-2026-033'],
+      ['01950000-0002-7000-8000-000000000020', SEED_IDS.USER_TITULAR_SES, SEED_IDS.UG_SES_HOSPITAL, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'TITULAR_UG', 'DOERJ-2026-020'],
+      ['01950000-0002-7000-8000-000000000021', SEED_IDS.USER_GESTOR_SES, SEED_IDS.UG_SES_HOSPITAL, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'GESTOR_BENS_MOVEIS', 'DOERJ-2026-021'],
+      ['01950000-0002-7000-8000-000000000022', SEED_IDS.USER_CONTADOR_SES, SEED_IDS.UG_SES_HOSPITAL, SEED_IDS.ORGAO_SES, SEED_IDS.UG_SES_HOSPITAL, null, null, 'CONTABILIDADE_SETORIAL', 'DOERJ-2026-022'],
+    ];
+
+    for (const r of roles) {
+      await client.query(
+        `INSERT INTO role_assignments (
+          id, user_id, unit_id, orgao_id, ug_id, ua_id, subunidade_id, role, doerj_act_number,
+          valid_from, status
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'2025-01-01T00:00:00Z','ACTIVE')
+        ON CONFLICT (id) DO NOTHING`,
+        r,
+      );
+    }
+
+    // Global Sislog Parameters (low-value threshold DL 1.598/1977 + election years)
+    await client.query(
+      `INSERT INTO sislog_parameters (id, orgao_id, ug_id, param_key, param_value, updated_by)
+       VALUES
+         ('01950000-0003-7000-8000-000000000001', $1, $2, 'LOW_VALUE_THRESHOLD_BRL', '{"amount":"1200.00","legalBasis":"Art. 15 DL 1.598/1977"}'::jsonb, $3),
+         ('01950000-0003-7000-8000-000000000002', $1, $2, 'ELECTION_CALENDAR', '{"electionYears":[2026,2028,2030]}'::jsonb, $3)
+       ON CONFLICT (param_key) DO NOTHING`,
+      [SEED_IDS.ORGAO_SEPLAG, SEED_IDS.UG_SEPLAG_Sede, SEED_IDS.USER_SISLOG],
+    );
+
+    const existingAudit = await client.query('SELECT count(*)::int AS cnt FROM audit_logs');
+    if ((existingAudit.rows[0]?.cnt ?? 0) === 0) {
+      const ctx: TenantDbContext = {
+        userId: SEED_IDS.USER_SISLOG,
+        role: 'ORGAO_CENTRAL_SISLOG',
+        accessScope: 'SISLOG_ADMIN',
+        orgaoId: SEED_IDS.ORGAO_SEPLAG,
+        ugId: SEED_IDS.UG_SEPLAG_Sede,
+        ipAddress: '127.0.0.1',
+        userAgent: 'sigbm-seed',
+      };
+      await client.query(`SELECT set_config('app.access_scope', 'SISLOG_ADMIN', true)`);
+      await appendAuditLog(client, ctx, {
+        action: 'SEED_INITIALIZED',
+        entityType: 'organizational_units',
+        entityId: SEED_IDS.SISLOG_ROOT,
+        afterJson: { message: 'Estrutura inicial SEPLAG e SES provisionada.' },
+      });
+    }
+
+    await client.query('COMMIT');
+    console.info('[seed] SIGBM-RJ seed completed successfully.');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  runSeed().catch((err) => {
+    console.error('[seed] Failed:', err);
+    process.exit(1);
+  });
+}
