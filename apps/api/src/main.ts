@@ -4,10 +4,13 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { rateLimitMiddleware, structuredLogMiddleware } from './common/observability.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
 
+  app.use(structuredLogMiddleware);
+  app.use(rateLimitMiddleware);
   app.use(
     helmet({
       contentSecurityPolicy: {

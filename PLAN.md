@@ -121,7 +121,7 @@ sigbm-rj/
 ## Fase 7 — Painéis Gerenciais, Auditoria CGE/TCE e Hardening Final
 **Objetivo:** Finalizar observabilidade, portal de controle externo e validação de segurança ponta a ponta.
 
-- [ ] Construir Dashboards por perfil (Gestor/Titular da UG, Órgão Central do Sislog e Portal `READ_ONLY` para CGE/AGE e TCE-RJ com exportação de trilha de auditoria e verificação da cadeia de hashes).
-- [ ] Implementar suíte E2E completa (Playwright) cobrindo: Ingresso -> Incorporação -> Distribuição -> Cautela -> Inventário -> Desfazimento -> Vitrine 30d -> Baixa Definitiva.
-- [ ] Configurar pipeline CI/CD com `typecheck`, `lint`, `tests/security-rls`, SAST (Semgrep), SCA (Trivy) e Gitleaks.
-- [ ] Revisar cabeçalhos HTTP de segurança (`CSP`, `HSTS`, `X-Content-Type-Options`), rate limiting e documentação OpenAPI/Runbooks de deploy.
+- [x] Construir Dashboards por perfil (Gestor/Titular da UG, Órgão Central do Sislog e Portal `READ_ONLY` para CGE/AGE e TCE-RJ com exportação de trilha de auditoria e verificação da cadeia de hashes).
+- [x] Implementar suíte E2E completa (Playwright) cobrindo: Ingresso -> Incorporação -> Distribuição -> Cautela -> Inventário -> Desfazimento -> Vitrine 30d -> Baixa Definitiva.
+- [x] Configurar pipeline CI/CD com `typecheck`, `lint`, `tests/security-rls`, SAST (Semgrep), SCA (Trivy) e Gitleaks.
+- [x] Revisar cabeçalhos HTTP de segurança (`CSP`, `HSTS`, `X-Content-Type-Options`), rate limiting e documentação OpenAPI/Runbooks de deploy.

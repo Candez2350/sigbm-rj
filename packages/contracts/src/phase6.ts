@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DISPOSAL_DESTINATIONS } from '@sigbm/domain';
-import { uuidSchema } from './index.js';
+import { uuidSchema } from './primitives.js';
 
 export const initiateDisposalSchema = z.object({
   assetId: uuidSchema,

@@ -5,7 +5,7 @@ import {
   INCIDENT_TYPES,
   INVENTORY_TYPES,
 } from '@sigbm/domain';
-import { uuidSchema } from './index.js';
+import { uuidSchema } from './primitives.js';
 
 export const openInventorySchema = z.object({
   targetUnitId: uuidSchema,

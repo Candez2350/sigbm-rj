@@ -1,6 +1,6 @@
 import { SodViolationError } from '../governance/sod-rules.js';
 import { CalendarDeadlineService, STATUTORY_SLAS } from '../shared/deadlines.js';
-import { Money } from '../shared/money.js';
+import type { Money } from '../shared/money.js';
 import type { ControlRegime } from './asset-state-machine.js';
 
 /**

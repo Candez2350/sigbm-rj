@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidSchema } from './index.js';
+import { uuidSchema } from './primitives.js';
 
 export const createMovementSchema = z.object({
   assetId: uuidSchema,

@@ -8,7 +8,9 @@ import {
   ORG_UNIT_TYPES,
 } from '@sigbm/domain';
 
-export const uuidSchema = z.string().uuid();
+import { uuidSchema } from './primitives.js';
+
+export * from './primitives.js';
 
 export const tenantContextSchema = z.object({
   userId: uuidSchema,

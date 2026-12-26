@@ -1,0 +1,20 @@
+{
+  "name": "@sigbm/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo ok",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"tests/**/*.ts\"",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@sigbm/database": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  }
+}

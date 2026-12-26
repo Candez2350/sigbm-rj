@@ -4,7 +4,7 @@ import {
   IDENTIFICATION_METHODS,
   INGRESS_MODALITIES,
 } from '@sigbm/domain';
-import { uuidSchema } from './index.js';
+import { uuidSchema } from './primitives.js';
 
 export const createAssetEntrySchema = z.object({
   modality: z.enum(INGRESS_MODALITIES),

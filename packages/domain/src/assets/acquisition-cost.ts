@@ -1,4 +1,4 @@
-import { Money } from '../shared/money.js';
+import type { Money } from '../shared/money.js';
 
 export interface AcquisitionCostInput {
   purchasePrice: Money;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidSchema } from './index.js';
+import { uuidSchema } from './primitives.js';
 
 export const runDepreciationSchema = z.object({
   year: z.number().int().min(2024).max(2100),
