@@ -9,3 +9,4 @@ export * from './assets/asset-state-machine.js';
 export * from './assets/triage.js';
 export * from './assets/acquisition-cost.js';
 export * from './assets/upload-validator.js';
+export * from './custody/custody-rules.js';

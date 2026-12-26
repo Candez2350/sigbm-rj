@@ -19,6 +19,7 @@
     "@sigbm/contracts": "workspace:*",
     "@sigbm/database": "workspace:*",
     "@sigbm/domain": "workspace:*",
+    "@sigbm/pdf-templates": "workspace:*",
     "bullmq": "^5.34.5",
     "cookie-parser": "^1.4.7",
     "express": "^4.21.2",

@@ -9,15 +9,24 @@ import { GovernanceController } from './modules/governance/governance.controller
 import { HealthController } from './modules/health.controller.js';
 import { IngressController } from './modules/ingress/ingress.controller.js';
 import { SlaWorkerService } from './modules/ingress/sla-worker.service.js';
+import { CustodyController } from './modules/custody/custody.controller.js';
 import { SIGRH_AUTH_PORT } from './ports/sigrh-auth.port.js';
 import { DOERJ_PORT } from './ports/doerj.port.js';
 import { ANTIVIRUS_PORT, STORAGE_PORT } from './ports/storage.port.js';
+import { SEI_RJ_PORT } from './ports/sei-rj.port.js';
 import { MockSigrhAuthAdapter } from './adapters/mock-sigrh-auth.adapter.js';
 import { MockDoerjAdapter } from './adapters/mock-doerj.adapter.js';
 import { MockClamAvAdapter, MockStorageAdapter } from './adapters/mock-storage.adapter.js';
+import { MockSeiRjAdapter } from './adapters/mock-sei-rj.adapter.js';
 
 @Module({
-  controllers: [HealthController, AuthController, GovernanceController, IngressController],
+  controllers: [
+    HealthController,
+    AuthController,
+    GovernanceController,
+    IngressController,
+    CustodyController,
+  ],
   providers: [
     DatabaseService,
     SlaWorkerService,
@@ -25,10 +34,12 @@ import { MockClamAvAdapter, MockStorageAdapter } from './adapters/mock-storage.a
     MockDoerjAdapter,
     MockStorageAdapter,
     MockClamAvAdapter,
+    MockSeiRjAdapter,
     { provide: SIGRH_AUTH_PORT, useExisting: MockSigrhAuthAdapter },
     { provide: DOERJ_PORT, useExisting: MockDoerjAdapter },
     { provide: STORAGE_PORT, useExisting: MockStorageAdapter },
     { provide: ANTIVIRUS_PORT, useExisting: MockClamAvAdapter },
+    { provide: SEI_RJ_PORT, useExisting: MockSeiRjAdapter },
     RbacPolicyGuard,
   ],
   exports: [
@@ -38,6 +49,7 @@ import { MockClamAvAdapter, MockStorageAdapter } from './adapters/mock-storage.a
     DOERJ_PORT,
     STORAGE_PORT,
     ANTIVIRUS_PORT,
+    SEI_RJ_PORT,
     RbacPolicyGuard,
   ],
 })

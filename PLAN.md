@@ -65,12 +65,12 @@ sigbm-rj/
 ## Fase 3 — Movimentação, Termo de Cautela e Transferência de Responsabilidade
 **Objetivo:** Controlar a custódia interna com dupla assinatura, termos de cautela para uso exclusivo e desligamentos com Certidão de Nada Consta.
 
-- [ ] Modelar e migrar `movements`, `cautelas`, `responsibility_transfers` e `clearance_certificates` (Nada Consta) com RLS.
-- [ ] Implementar Distribuição Inicial e Remanejamento com trava SoD `sender_user_id != receiver_user_id` e aceite eletrônico obrigatório (Art. 53).
-- [ ] Implementar worker de ciência obrigatória ao Gestor em até 30 dias corridos para remanejamentos entre UAs/Subunidades (Art. 53 §único).
-- [ ] Implementar Termo de Cautela para bens de uso exclusivo (Art. 14) com trava dura para vínculos precários (`ESTAGIARIO`, `TERCEIRIZADO`, `TEMPORARIO`) redirecionando à chefia imediata, salvo exceção de força maior aprovada pelo Gestor (Art. 15).
-- [ ] Implementar fluxo de Transferência de Responsabilidade (Art. 10) e Desligamento de Agente/Encarregado (30 dias + Nada Consta para o RH — Art. 11) e Exoneração de Gestor (30 dias + Inventário de Transferência + Nada Consta — Art. 12), com suporte a Substituto Eventual.
-- [ ] Implementar geração de PDF/A com hash SHA-256 e QR Code de validação em `packages/pdf-templates` + integração via `SeiRjPort` (`MockAdapter`).
+- [x] Modelar e migrar `movements`, `cautelas`, `responsibility_transfers` e `clearance_certificates` (Nada Consta) com RLS.
+- [x] Implementar Distribuição Inicial e Remanejamento com trava SoD `sender_user_id != receiver_user_id` e aceite eletrônico obrigatório (Art. 53).
+- [x] Implementar worker de ciência obrigatória ao Gestor em até 30 dias corridos para remanejamentos entre UAs/Subunidades (Art. 53 §único).
+- [x] Implementar Termo de Cautela para bens de uso exclusivo (Art. 14) com trava dura para vínculos precários (`ESTAGIARIO`, `TERCEIRIZADO`, `TEMPORARIO`) redirecionando à chefia imediata, salvo exceção de força maior aprovada pelo Gestor (Art. 15).
+- [x] Implementar fluxo de Transferência de Responsabilidade (Art. 10) e Desligamento de Agente/Encarregado (30 dias + Nada Consta para o RH — Art. 11) e Exoneração de Gestor (30 dias + Inventário de Transferência + Nada Consta — Art. 12), com suporte a Substituto Eventual.
+- [x] Implementar geração de PDF/A com hash SHA-256 e QR Code de validação em `packages/pdf-templates` + integração via `SeiRjPort` (`MockAdapter`).
 
 ---
 

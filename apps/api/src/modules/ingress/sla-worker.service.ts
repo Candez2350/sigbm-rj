@@ -102,19 +102,94 @@ export class SlaWorkerService {
         }
       }
 
-      if (warehouseAlerts + uaAlerts > 0) {
+      // Art. 53 §único: 30 calendar days Gestor awareness for relocations between UAs/Subunidades
+      const movRes = await client.query<{
+        id: string;
+        orgao_id: string;
+        ug_id: string;
+        ua_id: string | null;
+        subunidade_id: string | null;
+        gestor_awareness_due_date: Date;
+      }>(
+        `SELECT id, orgao_id, ug_id, ua_id, subunidade_id, gestor_awareness_due_date
+         FROM movements
+         WHERE gestor_awareness_required = true
+           AND gestor_aware_at IS NULL
+           AND gestor_awareness_due_date IS NOT NULL`,
+      );
+      let relocAlerts = 0;
+      for (const row of movRes.rows) {
+        const dueDate = new Date(row.gestor_awareness_due_date);
+        const level = CalendarDeadlineService.classifyAlertLevel(dueDate, referenceDate);
+        if (level !== 'OK') {
+          const inserted = await this.upsertAlert(client, {
+            orgaoId: row.orgao_id,
+            ugId: row.ug_id,
+            uaId: row.ua_id,
+            subunidadeId: row.subunidade_id,
+            alertType: 'RELOCATION_AWARENESS_30D_ART53',
+            entityType: 'movements',
+            entityId: row.id,
+            dueDate,
+            alertLevel: level,
+            message: `Ciência obrigatória do Gestor (${level}) em remanejamento — prazo Art. 53 §único: 30 dias corridos.`,
+          });
+          if (inserted) relocAlerts++;
+        }
+      }
+
+      // Arts. 11/12: 30 calendar days for responsibility transfers / offboarding
+      const trRes = await client.query<{
+        id: string;
+        orgao_id: string;
+        ug_id: string;
+        ua_id: string | null;
+        subunidade_id: string | null;
+        due_date: Date;
+        outgoing_role: string;
+      }>(
+        `SELECT id, orgao_id, ug_id, ua_id, subunidade_id, due_date, outgoing_role
+         FROM responsibility_transfers
+         WHERE status <> 'CONCLUIDO'`,
+      );
+      for (const row of trRes.rows) {
+        const dueDate = new Date(row.due_date);
+        const level = CalendarDeadlineService.classifyAlertLevel(dueDate, referenceDate);
+        if (level !== 'OK') {
+          const inserted = await this.upsertAlert(client, {
+            orgaoId: row.orgao_id,
+            ugId: row.ug_id,
+            uaId: row.ua_id,
+            subunidadeId: row.subunidade_id,
+            alertType: 'RESPONSIBILITY_TRANSFER_30D_ART11_12',
+            entityType: 'responsibility_transfers',
+            entityId: row.id,
+            dueDate,
+            alertLevel: level,
+            message: `Transferência de responsabilidade (${row.outgoing_role}) pendente (${level}) — prazo Arts. 11/12: 30 dias corridos.`,
+          });
+          if (inserted) relocAlerts++;
+        }
+      }
+
+      if (warehouseAlerts + uaAlerts + relocAlerts > 0) {
         await appendAuditLog(client, ctx, {
           action: 'SLA_ALERTS_GENERATED',
           entityType: 'sla_alerts',
           entityId: ctx.ugId ?? ctx.userId,
-          afterJson: { warehouseAlerts, uaAlerts, referenceDate: referenceDate.toISOString() },
+          afterJson: {
+            warehouseAlerts,
+            uaAlerts,
+            relocAlerts,
+            referenceDate: referenceDate.toISOString(),
+          },
         });
       }
 
       return {
         warehouseAlertsCreated: warehouseAlerts,
         uaAcquisitionAlertsCreated: uaAlerts,
-        relocationAwarenessAlertsCreated: 0,
+        relocationAwarenessAlertsCreated: relocAlerts,
         externalTransferAlertsCreated: 0,
       };
     });
