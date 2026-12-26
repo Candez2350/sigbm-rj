@@ -12,6 +12,8 @@ import { SlaWorkerService } from './modules/ingress/sla-worker.service.js';
 import { CustodyController } from './modules/custody/custody.controller.js';
 import { InventoryController } from './modules/inventory/inventory.controller.js';
 import { AccountingController } from './modules/accounting/accounting.controller.js';
+import { DisposalController } from './modules/disposal/disposal.controller.js';
+import { ExternalMovementsController } from './modules/disposal/external-movements.controller.js';
 import { SIGRH_AUTH_PORT } from './ports/sigrh-auth.port.js';
 import { DOERJ_PORT } from './ports/doerj.port.js';
 import { ANTIVIRUS_PORT, STORAGE_PORT } from './ports/storage.port.js';
@@ -32,6 +34,8 @@ import { MockSiafeAdapter } from './adapters/mock-siafe.adapter.js';
     CustodyController,
     InventoryController,
     AccountingController,
+    DisposalController,
+    ExternalMovementsController,
   ],
   providers: [
     DatabaseService,

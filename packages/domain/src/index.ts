@@ -12,3 +12,4 @@ export * from './assets/upload-validator.js';
 export * from './custody/custody-rules.js';
 export * from './inventory/inventory-rules.js';
 export * from './accounting/depreciation-engine.js';
+export * from './disposal/disposal-rules.js';

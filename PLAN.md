@@ -104,17 +104,17 @@ sigbm-rj/
 ## Fase 6 — Desfazimento, Vitrine Sislog, Transferência Externa, Cessão, Permissão e Bens Particulares
 **Objetivo:** Cobrir integralmente o fim de vida útil, reaproveitamento estadual e movimentações externas.
 
-- [ ] Modelar e migrar `disposal_processes`, `sislog_showcase_listings`, `external_transfers`, `cessions`, `usage_permissions` e `private_assets` com RLS.
-- [ ] Implementar workflow de Desfazimento com 4 assinaturas distintas (SoD):
+- [x] Modelar e migrar `disposal_processes`, `sislog_showcase_listings`, `external_transfers`, `cessions`, `usage_permissions` e `private_assets` com RLS.
+- [x] Implementar workflow de Desfazimento com 4 assinaturas distintas (SoD):
   1. Instauração pelo Gestor (ou solicitação de Agente/Encarregado — Art. 78).
   2. Laudo da Comissão de Vistoria aplicando a **regra dos 50%** (Art. 21) e Termo de Vistoria e Baixa de Vida Útil (Art. 80).
   3. Autorização pelo Titular da UG (ou Governador para bens culturais / doações incisos IV-V) + envio facultativo à Assessoria Jurídica (Arts. 81-82).
   4. Registro de Baixa de Vida Útil pela Contabilidade (conta transitória + cessa depreciação + **timer de 12 meses** — Art. 83).
-- [ ] Implementar **Vitrine Estadual de Inservíveis (Sislog)** (Art. 84) com trava dura de **30 dias corridos** (dispensada para irrecuperáveis e doação entidade <-> órgão de vinculação) e registro de manifestação de interesse.
-- [ ] Implementar reversão automática se atingir 12 meses na conta transitória sem baixa definitiva (interrompe desfazimento -> `REAVALIACAO_OBRIGATORIA` -> retorna à conta de origem — Art. 83 §2º).
-- [ ] Implementar Alienações (Doação com trava de ano eleitoral Art. 73 §3º, Permuta exclusiva entre órgãos públicos Art. 74, Venda/Leilão Lei 14.133/2021 Art. 75), Descarte/Inutilização (checklist de peças aproveitáveis, retirada de plaqueta, CNORP para resíduos perigosos, Termo de Inutilização — Arts. 70, 76, 77) e Baixa Definitiva pela Contabilidade (Art. 86).
-- [ ] Implementar Baixa Emergencial por risco grave à saúde/ambiente/integridade (Art. 87).
-- [ ] Implementar Transferência Externa entre órgãos da Administração Direta com SLA de 90 dias (Arts. 65-67), Cessão de Uso limitada à vida útil exceto obras de arte (Arts. 88-90), Permissão de Uso com alçada exclusiva do Governador (Arts. 91-93) e controle de Bens Particulares com dupla anuência na saída (Art. 94).
+- [x] Implementar **Vitrine Estadual de Inservíveis (Sislog)** (Art. 84) com trava dura de **30 dias corridos** (dispensada para irrecuperáveis e doação entidade <-> órgão de vinculação) e registro de manifestação de interesse.
+- [x] Implementar reversão automática se atingir 12 meses na conta transitória sem baixa definitiva (interrompe desfazimento -> `REAVALIACAO_OBRIGATORIA` -> retorna à conta de origem — Art. 83 §2º).
+- [x] Implementar Alienações (Doação com trava de ano eleitoral Art. 73 §3º, Permuta exclusiva entre órgãos públicos Art. 74, Venda/Leilão Lei 14.133/2021 Art. 75), Descarte/Inutilização (checklist de peças aproveitáveis, retirada de plaqueta, CNORP para resíduos perigosos, Termo de Inutilização — Arts. 70, 76, 77) e Baixa Definitiva pela Contabilidade (Art. 86).
+- [x] Implementar Baixa Emergencial por risco grave à saúde/ambiente/integridade (Art. 87).
+- [x] Implementar Transferência Externa entre órgãos da Administração Direta com SLA de 90 dias (Arts. 65-67), Cessão de Uso limitada à vida útil exceto obras de arte (Arts. 88-90), Permissão de Uso com alçada exclusiva do Governador (Arts. 91-93) e controle de Bens Particulares com dupla anuência na saída (Art. 94).
 
 ---
 
