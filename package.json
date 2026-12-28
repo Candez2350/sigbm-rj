@@ -16,6 +16,8 @@
     "test:e2e": "pnpm --filter @sigbm/e2e test",
     "db:migrate": "pnpm --filter @sigbm/database migrate",
     "db:seed": "pnpm --filter @sigbm/database seed",
+    "start:api": "node apps/api/dist/main.js",
+    "start:web": "pnpm --filter @sigbm/web start",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,yml,yaml}\""
   },
   "devDependencies": {

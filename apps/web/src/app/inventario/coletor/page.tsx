@@ -10,7 +10,7 @@ import {
   type OfflineInventoryMutation,
 } from '@/lib/offline-inventory-db';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
+import { API_URL } from '@/lib/api';
 
 export default function ColetorOfflinePage() {
   const [online, setOnline] = useState(true);
@@ -27,6 +27,9 @@ export default function ColetorOfflinePage() {
 
   useEffect(() => {
     setOnline(navigator.onLine);
+    const params = new URLSearchParams(window.location.search);
+    const prefillId = params.get('inventoryId');
+    if (prefillId) setInventoryId(prefillId);
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
     window.addEventListener('online', onOnline);
